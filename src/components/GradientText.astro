@@ -1,0 +1,10 @@
+---
+interface Props {
+  text: string;
+  tag?: 'span' | 'h1' | 'h2' | 'h3';
+}
+
+const { text, tag: Tag = 'span' } = Astro.props;
+---
+
+<Tag class="gradient-text">{text}</Tag>

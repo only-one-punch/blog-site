@@ -1,0 +1,98 @@
+---
+title: "Building a Design System from Scratch"
+description: "A deep dive into creating a scalable design system with tokens, components, and documentation that actually works for your team."
+pubDate: 2026-03-10
+tags: ["Design Systems", "React", "TypeScript"]
+readingTime: "12 min read"
+---
+
+Building a design system is one of those tasks that sounds straightforward until you actually start doing it. You think it's just a component library, but it quickly becomes an exercise in API design, documentation, and organizational alignment.
+
+## Why Build Your Own?
+
+There are plenty of great off-the-shelf options — Radix, shadcn/ui, Chakra. But sometimes your product has unique enough needs that rolling your own makes sense.
+
+> The best design system is the one your team actually uses. No amount of technical sophistication matters if developers avoid it.
+
+Here's what I learned building one from the ground up.
+
+## Start with Tokens, Not Components
+
+The biggest mistake I see teams make is jumping straight to building `Button` and `Modal` components. Instead, start with your design tokens:
+
+```typescript
+const tokens = {
+  color: {
+    primary: '#6366f1',
+    secondary: '#a855f7',
+    background: '#1a1a2e',
+    surface: '#16213e',
+    text: {
+      primary: '#ffffff',
+      secondary: '#b4b4c7',
+    },
+  },
+  spacing: {
+    xs: '4px',
+    sm: '8px',
+    md: '16px',
+    lg: '24px',
+    xl: '32px',
+  },
+  radius: {
+    sm: '6px',
+    md: '8px',
+    lg: '12px',
+    xl: '16px',
+    full: '9999px',
+  },
+} as const;
+```
+
+Tokens give you a shared vocabulary. When a designer says "use the primary color with large spacing," everyone knows exactly what that means.
+
+## Component API Design
+
+Once your tokens are solid, think carefully about your component APIs. The goal is to be **predictable** and **composable**:
+
+```tsx
+// Good: predictable, composable
+<Card variant="elevated" padding="lg">
+  <CardHeader>
+    <Heading level={3}>Title</Heading>
+  </CardHeader>
+  <CardBody>Content here</CardBody>
+</Card>
+
+// Avoid: too many props, not composable
+<Card
+  title="Title"
+  titleLevel={3}
+  elevated
+  largePadding
+  content="Content here"
+/>
+```
+
+## Documentation is the Product
+
+Your design system's documentation isn't a nice-to-have — it's the actual product. If developers can't figure out how to use a component in under 30 seconds, they'll build their own.
+
+### What Good Docs Include
+
+- Live, editable examples
+- Copy-pasteable code snippets
+- Props tables with types and defaults
+- Do's and don'ts with visual examples
+- Migration guides for breaking changes
+
+## Lessons Learned
+
+After a year of maintaining our design system, here are the key takeaways:
+
+1. **Ship early, iterate often** — Don't wait for perfection
+2. **Measure adoption** — Track which components are actually used
+3. **Make contributing easy** — Lower the barrier for the whole team
+4. **Version thoughtfully** — Breaking changes need migration paths
+
+The best part? Once it clicks, your team moves significantly faster. New features that used to take days now take hours because the building blocks are already there.

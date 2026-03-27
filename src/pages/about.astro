@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FadeIn from '../components/FadeIn.tsx';
+
+const experience = [
+  {
+    period: '2024 — Present',
+    role: 'Senior Frontend Engineer',
+    company: 'TechCorp',
+    description: 'Leading the frontend architecture for the core product. Building a design system used by 40+ engineers, and driving the migration to React Server Components.',
+  },
+  {
+    period: '2022 — 2024',
+    role: 'Frontend Engineer',
+    company: 'StartupXYZ',
+    description: 'Built interactive data visualization dashboards and real-time collaboration features. Reduced bundle size by 60% through code splitting and lazy loading.',
+  },
+  {
+    period: '2020 — 2022',
+    role: 'Junior Developer',
+    company: 'WebAgency',
+    description: 'Developed responsive websites and web applications for clients across various industries. Learned the fundamentals of accessible, performant web development.',
+  },
+];
+---
+
+<BaseLayout title="About — Alex Chen">
+  <div class="container">
+    <FadeIn client:load>
+      <section style="padding-top: 100px;">
+        <h1 style="font-size: 36px; font-weight: 700; color: var(--text-primary);">
+          About
+        </h1>
+      </section>
+    </FadeIn>
+
+    <FadeIn client:load delay={0.1}>
+      <section style="margin-top: 40px; font-size: 17px; color: var(--text-primary); line-height: 1.8;">
+        <p style="margin-bottom: 24px;">
+          I'm a frontend engineer based in San Francisco with a passion for building interfaces that feel alive. I believe the web should be fast, accessible, and — above all — fun to use.
+        </p>
+        <p style="margin-bottom: 24px;">
+          My work sits at the intersection of engineering and design. I care deeply about the details: the easing curve on a transition, the way a card lifts on hover, the subtle gradient that makes a heading pop. These small touches add up to create experiences people remember.
+        </p>
+        <p>
+          When I'm not coding, you'll find me experimenting with generative art, contributing to open source, or writing about what I've learned. I believe in learning in public and sharing knowledge freely.
+        </p>
+      </section>
+    </FadeIn>
+
+    <FadeIn client:load delay={0.2}>
+      <section style="margin-top: 64px;">
+        <h2 style="font-size: 28px; font-weight: 600; color: var(--text-primary); margin-bottom: 24px;">
+          Experience
+        </h2>
+        <div class="flex flex-col gap-4">
+          {experience.map(exp => (
+            <div class="card" style="cursor: default;">
+              <span style="font-size: 12px; color: var(--text-tertiary); font-weight: 500;">
+                {exp.period}
+              </span>
+              <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary); margin-top: 4px;">
+                {exp.role} <span style="color: var(--text-secondary); font-weight: 400;">@ {exp.company}</span>
+              </h3>
+              <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin-top: 8px;">
+                {exp.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </FadeIn>
+
+    <FadeIn client:load delay={0.3}>
+      <section style="margin-top: 64px; padding-bottom: 40px;">
+        <h2 style="font-size: 28px; font-weight: 600; color: var(--text-primary); margin-bottom: 24px;">
+          Connect
+        </h2>
+        <div class="flex items-center gap-3 flex-wrap">
+          <a href="https://github.com" class="btn">GitHub</a>
+          <a href="https://twitter.com" class="btn">Twitter</a>
+          <a href="mailto:hello@example.com" class="btn">Email</a>
+        </div>
+      </section>
+    </FadeIn>
+  </div>
+</BaseLayout>

@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FadeIn from '../components/FadeIn.tsx';
+
+const projects = [
+  {
+    name: 'Design System Kit',
+    description: 'A comprehensive design system with tokens, components, and documentation tooling. Includes a Figma plugin for syncing design tokens directly to code.',
+    tags: ['React', 'TypeScript', 'Figma'],
+    url: 'https://github.com',
+  },
+  {
+    name: 'Motion Primitives',
+    description: 'A collection of copy-paste animation components for React. Smooth, accessible, and powered by Framer Motion with zero config needed.',
+    tags: ['React', 'Animation', 'Framer Motion'],
+    url: 'https://github.com',
+  },
+  {
+    name: 'Rust CLI Toolkit',
+    description: 'High-performance CLI framework for building developer tools. Features beautiful error messages, auto-generated help, and cross-platform support.',
+    tags: ['Rust', 'CLI', 'DevTools'],
+    url: 'https://github.com',
+  },
+  {
+    name: 'CSS Variable Inspector',
+    description: 'Browser extension for inspecting and debugging CSS custom properties in real time. Supports Chrome and Firefox with a clean, minimal UI.',
+    tags: ['CSS', 'DevTools', 'Extension'],
+    url: 'https://github.com',
+  },
+  {
+    name: 'Markdown Note Graph',
+    description: 'A local-first note-taking app with bidirectional linking and a visual knowledge graph. Built for developers who think in connections.',
+    tags: ['TypeScript', 'Graph', 'Local-first'],
+    url: 'https://github.com',
+  },
+  {
+    name: 'Theme Generator',
+    description: 'Generate beautiful, accessible color themes from a single seed color. Exports to CSS variables, Tailwind config, and Figma tokens.',
+    tags: ['Color', 'Accessibility', 'CSS'],
+    url: 'https://github.com',
+  },
+];
+---
+
+<BaseLayout title="Projects — Alex Chen">
+  <div class="container">
+    <FadeIn client:load>
+      <section style="padding-top: 100px;">
+        <h1 style="font-size: 36px; font-weight: 700; color: var(--text-primary);">
+          Projects
+        </h1>
+        <p style="font-size: 17px; color: var(--text-secondary); margin-top: 12px; line-height: 1.75;">
+          Some interesting things I've built.
+        </p>
+      </section>
+    </FadeIn>
+
+    <section style="margin-top: 48px; padding-bottom: 80px;">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {projects.map((project, i) => (
+          <FadeIn client:load delay={0.1 + i * 0.08}>
+            <a href={project.url} target="_blank" rel="noopener noreferrer" class="card block" style="text-decoration: none; height: 100%;">
+              <div class="flex items-start justify-between mb-2">
+                <h3 style="font-size: 20px; font-weight: 600; color: var(--text-primary);">
+                  {project.name}
+                </h3>
+                <span style="color: var(--text-tertiary); font-size: 14px; flex-shrink: 0; margin-left: 8px;">↗</span>
+              </div>
+              <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                {project.description}
+              </p>
+              <div class="flex items-center gap-2 flex-wrap">
+                {project.tags.map(tag => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+            </a>
+          </FadeIn>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

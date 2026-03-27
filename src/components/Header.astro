@@ -1,0 +1,33 @@
+---
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/blog', label: 'Blog' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/about', label: 'About' },
+];
+---
+
+<header class="sticky top-0 z-50" style="background: rgba(26,26,46,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <nav class="container flex items-center justify-between" style="height: 72px;">
+    <a href="/" class="gradient-text" style="font-size: 18px; font-weight: 700; text-decoration: none;">
+      Alex Chen
+    </a>
+    <div class="flex items-center gap-6">
+      {navLinks.map(link => (
+        <a
+          href={link.href}
+          class:list={[
+            'transition-colors duration-200',
+            currentPath.startsWith(link.href)
+              ? 'text-[var(--accent-purple)]'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          ]}
+          style="font-size: 14px; font-weight: 500; text-decoration: none;"
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+  </nav>
+</header>

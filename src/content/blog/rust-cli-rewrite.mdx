@@ -1,0 +1,132 @@
+---
+title: "Rewriting Our CLI Tool in Rust"
+description: "Why we migrated a Node.js CLI to Rust, the challenges we faced, and the dramatic performance improvements we achieved."
+pubDate: 2026-02-15
+tags: ["Rust", "CLI", "Performance"]
+readingTime: "8 min read"
+---
+
+Last quarter, we rewrote our internal CLI tool from Node.js to Rust. The result? A 40x speedup on our most common operation and zero runtime dependencies. Here's the full story.
+
+## Why Rust?
+
+Our Node.js CLI worked fine for small projects. But as our monorepo grew to 2,000+ packages, things got painful:
+
+- `project lint` took 45 seconds to start
+- `project build --affected` needed 12 seconds just to compute the dependency graph
+- Every developer had to have Node.js 18+ installed
+
+> We didn't choose Rust because it's trendy. We chose it because our tool was becoming the bottleneck in every developer's workflow.
+
+## The Migration Strategy
+
+We didn't rewrite everything at once. Instead, we took an incremental approach:
+
+### Phase 1: The Hot Path
+
+We identified the slowest operations and rewrote just those in Rust:
+
+```rust
+use std::collections::HashMap;
+use petgraph::graph::DiGraph;
+
+pub fn compute_affected(
+    graph: &DiGraph<Package, Dependency>,
+    changed: &[PackageId],
+) -> Vec<PackageId> {
+    let mut affected = HashSet::new();
+    let mut queue: VecDeque<_> =
+        changed.iter().cloned().collect();
+
+    while let Some(pkg) = queue.pop_front() {
+        if affected.insert(pkg) {
+            // Add all dependents to the queue
+            for dependent in graph
+                .neighbors_directed(
+                    pkg, Direction::Incoming
+                ) {
+                queue.push_back(dependent);
+            }
+        }
+    }
+
+    affected.into_iter().collect()
+}
+```
+
+This single function went from 12 seconds in JavaScript to 300 milliseconds in Rust.
+
+## Challenges We Faced
+
+### 1. The Learning Curve
+
+Rust's ownership model is genuinely hard at first. Our team spent two weeks just getting comfortable with borrowing and lifetimes:
+
+```rust
+// This looks simple but understanding WHY
+// it works takes time
+fn process_packages(
+    packages: &[Package]
+) -> Vec<&str> {
+    packages
+        .iter()
+        .filter(|p| p.is_modified())
+        .map(|p| p.name.as_str())
+        .collect()
+}
+```
+
+### 2. Cross-Platform Builds
+
+Node.js gives you cross-platform for free. With Rust, we needed to set up CI for Linux, macOS, and Windows:
+
+```yaml
+strategy:
+  matrix:
+    include:
+      - target: x86_64-unknown-linux-gnu
+        os: ubuntu-latest
+      - target: aarch64-apple-darwin
+        os: macos-latest
+      - target: x86_64-pc-windows-msvc
+        os: windows-latest
+```
+
+### 3. Error Messages
+
+Rust's error handling is powerful but verbose. We invested heavily in user-friendly error messages using `miette`:
+
+```rust
+#[derive(Debug, Diagnostic, Error)]
+#[error("Could not find package '{name}'")]
+#[diagnostic(
+    code(project::package_not_found),
+    help("Run 'project list' to see packages")
+)]
+pub struct PackageNotFound {
+    pub name: String,
+}
+```
+
+## The Results
+
+After three months of work:
+
+| Metric | Node.js | Rust | Improvement |
+|--------|---------|------|-------------|
+| Cold start | 2.1s | 50ms | 42x |
+| Dependency graph | 12s | 0.3s | 40x |
+| Full lint | 45s | 8s | 5.6x |
+| Binary size | 89MB (with node) | 12MB | 7.4x smaller |
+| Install | `npm i -g` + Node.js | Single binary | No deps |
+
+## Would I Do It Again?
+
+Absolutely. But I'd also say this: **don't rewrite in Rust just because you can**. We had a clear performance problem that justified the investment. If your Node.js CLI runs in under a second, the rewrite probably isn't worth it.
+
+The sweet spot for Rust CLIs is when you need:
+- Sub-second performance on large inputs
+- Zero runtime dependencies
+- Cross-platform distribution as a single binary
+
+For everything else, Node.js (or even a shell script) is probably fine.

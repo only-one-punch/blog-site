@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import FadeIn from '../components/FadeIn.tsx';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const projects = [
+  {
+    name: 'Design System Kit',
+    description: 'A comprehensive design system with tokens, components, and documentation tooling built with React and TypeScript.',
+    tags: ['React', 'TypeScript'],
+    url: 'https://github.com',
+  },
+  {
+    name: 'Motion Primitives',
+    description: 'A collection of copy-paste animation components for React, powered by Framer Motion.',
+    tags: ['React', 'Animation'],
+    url: 'https://github.com',
+  },
+  {
+    name: 'Rust CLI Toolkit',
+    description: 'High-performance CLI framework for building developer tools with beautiful error messages.',
+    tags: ['Rust', 'CLI'],
+    url: 'https://github.com',
+  },
+  {
+    name: 'CSS Variable Inspector',
+    description: 'Browser extension for inspecting and debugging CSS custom properties in real time.',
+    tags: ['CSS', 'DevTools'],
+    url: 'https://github.com',
+  },
+];
+---
+
+<BaseLayout title="Alex Chen — Frontend Engineer">
+  <div class="container">
+    <!-- Hero -->
+    <FadeIn client:load>
+      <section style="padding-top: 120px; min-height: 360px;">
+        <h1 style="font-size: clamp(40px, 6vw, 56px); font-weight: 700; line-height: 1.1; margin-bottom: 20px;">
+          Hey, I'm <span class="gradient-text">Alex Chen</span>. 👋
+        </h1>
+        <p style="font-size: 17px; color: var(--text-secondary); line-height: 1.75; max-width: 600px; margin-bottom: 32px;">
+          Frontend engineer who loves building elegant, interactive, and delightful user interfaces. Focused on React, TypeScript, animation, and modern web tech.
+        </p>
+        <div class="flex items-center gap-3 flex-wrap">
+          <a href="https://github.com" class="btn">GitHub</a>
+          <a href="https://twitter.com" class="btn">Twitter</a>
+          <a href="mailto:hello@example.com" class="btn">Email</a>
+        </div>
+      </section>
+    </FadeIn>
+
+    <!-- Latest Articles -->
+    <section style="margin-top: 80px;">
+      <FadeIn client:load delay={0.1}>
+        <h2 style="font-size: 28px; font-weight: 600; color: var(--text-primary); margin-bottom: 32px;">
+          Latest Articles
+        </h2>
+      </FadeIn>
+      {posts.map((post, i) => (
+        <FadeIn client:load delay={0.15 + i * 0.08}>
+          <ArticleCard
+            title={post.data.title}
+            description={post.data.description}
+            date={post.data.pubDate}
+            readingTime={post.data.readingTime}
+            slug={post.id}
+            tags={post.data.tags}
+          />
+        </FadeIn>
+      ))}
+      <FadeIn client:load delay={0.4}>
+        <a href="/blog" class="accent-link" style="display: inline-block; margin-top: 12px;">
+          View all articles →
+        </a>
+      </FadeIn>
+    </section>
+
+    <!-- Featured Projects -->
+    <section style="margin-top: 80px; padding-bottom: 40px;">
+      <FadeIn client:load delay={0.2}>
+        <h2 style="font-size: 28px; font-weight: 600; color: var(--text-primary); margin-bottom: 32px;">
+          Featured Projects
+        </h2>
+      </FadeIn>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {projects.map((project, i) => (
+          <FadeIn client:load delay={0.25 + i * 0.08}>
+            <a href={project.url} target="_blank" rel="noopener noreferrer" class="card block" style="text-decoration: none; height: 100%;">
+              <div class="flex items-start justify-between mb-2">
+                <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary);">
+                  {project.name}
+                </h3>
+                <span style="color: var(--text-tertiary); font-size: 14px; flex-shrink: 0; margin-left: 8px;">↗</span>
+              </div>
+              <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                {project.description}
+              </p>
+              <div class="flex items-center gap-2 flex-wrap">
+                {project.tags.map(tag => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+            </a>
+          </FadeIn>
+        ))}
+      </div>
+      <FadeIn client:load delay={0.5}>
+        <a href="/projects" class="accent-link" style="display: inline-block; margin-top: 24px;">
+          View all projects →
+        </a>
+      </FadeIn>
+    </section>
+  </div>
+</BaseLayout>

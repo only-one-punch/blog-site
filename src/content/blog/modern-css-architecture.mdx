@@ -1,0 +1,105 @@
+---
+title: "Modern CSS Architecture for Large Applications"
+description: "Exploring CSS architecture patterns that scale — from utility-first to CSS-in-JS to the new native features that might change everything."
+pubDate: 2026-02-28
+tags: ["CSS", "Architecture", "Frontend"]
+readingTime: "10 min read"
+---
+
+CSS has come a long way. We went from writing raw stylesheets to BEM to CSS Modules to CSS-in-JS, and now we're circling back to something that looks surprisingly like... just writing CSS. But better.
+
+## The Problem with CSS at Scale
+
+Every CSS architecture tries to solve the same fundamental problems:
+
+1. **Naming collisions** — Two developers write `.card` and things break
+2. **Specificity wars** — `!important` everywhere
+3. **Dead code** — Nobody knows which styles are still used
+4. **Lack of co-location** — Styles live far from the components they affect
+
+## Utility-First: The Tailwind Approach
+
+Tailwind CSS changed how many of us think about styling. Instead of writing custom CSS, you compose utility classes:
+
+```html
+<div class="flex items-center gap-4 rounded-xl
+            bg-white/5 border border-white/10
+            p-6 hover:-translate-y-1
+            transition-transform duration-300">
+  <h3 class="text-lg font-semibold text-white">
+    Card Title
+  </h3>
+</div>
+```
+
+The benefits are real — no naming, no dead code, fast iteration. But the tradeoffs exist too:
+
+> Utility classes are great for building UIs quickly. But when you need complex, stateful styles, you'll want something more expressive.
+
+## CSS Custom Properties: The Unsung Hero
+
+Native CSS variables have quietly become one of the most powerful tools in our arsenal:
+
+```css
+:root {
+  --bg-root: #1a1a2e;
+  --accent-gradient: linear-gradient(
+    135deg, #6366f1, #a855f7, #ec4899
+  );
+  --card-bg: rgba(255, 255, 255, 0.03);
+  --card-hover-shadow: 0 8px 32px
+    rgba(168, 85, 247, 0.15);
+}
+
+.card {
+  background: var(--card-bg);
+  transition: box-shadow 300ms ease;
+}
+
+.card:hover {
+  box-shadow: var(--card-hover-shadow);
+}
+```
+
+They cascade, they're dynamic, and they work everywhere. No build step required.
+
+## The New Hotness: CSS Layers and Scope
+
+CSS `@layer` gives us explicit control over the cascade:
+
+```css
+@layer base, components, utilities;
+
+@layer base {
+  a { color: var(--text-secondary); }
+}
+
+@layer components {
+  .card a { color: var(--accent-purple); }
+}
+
+@layer utilities {
+  .text-primary { color: var(--text-primary); }
+}
+```
+
+No more specificity battles. Layers always win in the order you define them.
+
+## My Current Stack
+
+After trying everything, here's what I've settled on for 2026:
+
+- **Tailwind CSS 4** for utility classes and rapid prototyping
+- **CSS custom properties** for theming and design tokens
+- **CSS Modules** for complex component styles that need isolation
+- **`@layer`** for managing cascade order
+
+### The Key Insight
+
+There's no single "right" approach. The best CSS architecture is one that:
+
+- Your team understands and follows consistently
+- Scales with your application's complexity
+- Doesn't fight the platform
+
+CSS is better than it's ever been. The tools we have today would have seemed like magic five years ago. Embrace the platform.
